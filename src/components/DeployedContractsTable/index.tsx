@@ -4,6 +4,7 @@ import CONTRACT_VERSIONS from './contracts-versions.json';
 
 const {
   LSP23LinkedContractsFactory,
+  LSP23LinkedContractsFactoryV2,
   UniversalProfileInitPostDeploymentModule,
   UniversalProfileInit,
   LSP6KeyManagerInit,
@@ -74,6 +75,7 @@ export const BaseContractsTable = () => {
 
 export const FactoryContractsTable = () => {
   const { address: lsp23Address } = LSP23LinkedContractsFactory;
+  const { address: lsp23V2Address } = LSP23LinkedContractsFactoryV2;
   const { address: postDeploymentModuleAddress } =
     UniversalProfileInitPostDeploymentModule;
 
@@ -88,7 +90,20 @@ export const FactoryContractsTable = () => {
       <tbody>
         <tr>
           <td>
-            <code>LSP23LinkedContractsFactory</code>
+            <code>LSP23LinkedContractsFactoryV2</code>
+          </td>
+          <td>
+            <a
+              href={`https://explorer.lukso.network/address/${lsp23V2Address}`}
+              target="_blank"
+            >
+              <code>{lsp23V2Address}</code>
+            </a>
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <code>LSP23LinkedContractsFactory</code> (V1)
           </td>
           <td>
             <a

@@ -96,6 +96,14 @@ console.log('UP Address:', result.universalProfileAddress);
 
 Use a salt for deterministic deployment across chains.
 
+:::note LSP23 factory version
+
+The relayer currently deploys Universal Profiles through the LSP23 Linked Contracts Factory V1 (`0x2300000A84D25dF63081feAa37ba6b62C4c89a30`), so the address prediction below uses the V1 factory and salt. The relayer will move to the [LSP23 Factory V2](/learn/universal-profile/advanced-guides/deploy-up-with-lsp23#which-lsp23-factory-to-use) (`0x2302222D55e2087a5e092E57e1D35Ed24C4123E3`). With V2, the factory address changes and the salt also includes the Universal Profile's initialization calldata.
+
+Profiles deployed with V1 keep V1: to re-create one at the same address on another chain, use V1 with the profile's original deployment calldata.
+
+:::
+
 ```mermaid
 sequenceDiagram
     participant App
@@ -149,6 +157,7 @@ const postDeploymentCalldata = encodeAbiParameters(
 );
 
 // 4. (Optional) Calculate the deterministic UP address
+// LSP23 Linked Contracts Factory V1, which the relayer currently uses
 const linkedContractsFactoryAddress =
   '0x2300000A84D25dF63081feAa37ba6b62C4c89a30';
 const primaryImplementationContractAddress =
