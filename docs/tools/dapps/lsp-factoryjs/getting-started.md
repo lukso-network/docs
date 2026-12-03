@@ -12,6 +12,16 @@ sidebar_position: 1.1
 
 Under the hood, the library uses [LSP23](/standards/factories/lsp23-linked-contracts-factory) to deploy contracts atomically — meaning your Universal Profile and its Key Manager are created together in one transaction, so you never end up with a half-configured account.
 
+:::info LSP23 Factory V2
+
+Starting with the release that includes [tools-lsp-factory#292](https://github.com/lukso-network/tools-lsp-factory/pull/292), lsp-factory.js deploys Universal Profiles through the LSP23 Linked Contracts Factory V2 at `0x2302222D55e2087a5e092E57e1D35Ed24C4123E3`. V2 includes the profile's initialization data in the address calculation, so no one else can deploy a contract with a different setup at the profile's predicted address. See [Which LSP23 factory to use](/learn/universal-profile/advanced-guides/deploy-up-with-lsp23#which-lsp23-factory-to-use) for details.
+
+V2 is deployed on all networks supported by lsp-factory.js.
+
+Profiles created with earlier versions of lsp-factory.js were deployed through the V1 factory (`0x2300000A84D25dF63081feAa37ba6b62C4c89a30`). To re-create such a profile at the same address on another chain, use V1 with the profile's original deployment calldata.
+
+:::
+
 :::info Requirements
 
 - Node.js >= 22
@@ -137,6 +147,8 @@ const { upAddress, keyManagerAddress } =
   );
 ```
 
+The addresses are computed for the LSP23 Factory V2, which `deploy(...)` uses. They differ from the addresses that earlier versions of lsp-factory.js returned for the same salt with the V1 factory.
+
 ## Deploying Tokens
 
 ### LSP7 — Fungible Tokens
@@ -221,7 +233,7 @@ const contracts = await factory.UniversalProfile.deploy(
 
 ## Supported Networks
 
-The factory contracts are deployed at the same addresses on all supported chains via deterministic deployment ([EIP-2470](https://eips.ethereum.org/EIPS/eip-2470)):
+The factory contracts are deployed at the same addresses on all supported chains via deterministic deployment ([EIP-2470](https://eips.ethereum.org/EIPS/eip-2470)). This includes the LSP23 Factory V2, which is used to deploy Universal Profiles.
 
 | Network          | Chain ID |
 | ---------------- | -------- |
@@ -230,7 +242,9 @@ The factory contracts are deployed at the same addresses on all supported chains
 | Ethereum Mainnet | 1        |
 | BASE             | 8453     |
 
-**LSP23 Factory Address:** `0x2300000A84D25dF63081feAa37ba6b62C4c89a30`
+**LSP23 Factory V2 Address:** `0x2302222D55e2087a5e092E57e1D35Ed24C4123E3`
+
+The LSP23 Factory V2 is deployed on LUKSO Mainnet, LUKSO Testnet, Ethereum Mainnet and BASE. To use it on another chain, deploy it there first by following the [LSP23 package README](https://github.com/lukso-network/lsp-smart-contracts/blob/main/packages/lsp23-contracts/README.md#deploy-the-factory-on-a-new-chain).
 
 ## Next Steps
 
