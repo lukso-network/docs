@@ -20,4 +20,4 @@ At the moment, LUKSO is available on [KuCoin](https://www.kucoin.com/de), [Crypt
 
 ## Will there be a Mobile Application for Universal Profiles?
 
-Yes, LUKSO is actively developing a mobile version of the browser extension that let you interact with your Universal Profiles from your mobile phone. There is no strict release date planned, but we aligned the development of the Mobile and Browser Extension in order to be able to quickly implement features on both sides.
+Yes. The UP Mobile App is available for iOS and Android and lets you use your Universal Profile from your phone. Download it from [my.universalprofile.cloud/apps](https://my.universalprofile.cloud/apps) or the [UP Mobile App section](/install-up-browser-extension/#up-mobile-app) of these docs.
