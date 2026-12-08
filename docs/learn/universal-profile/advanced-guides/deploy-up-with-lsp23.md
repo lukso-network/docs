@@ -11,31 +11,15 @@ sidebar_position: 1
 This guide will walk you through the steps to deploy a Universal Profile and its Key Manager using LSP23 Linked Contract Factory. We will not do a deep dive into the LSPs specifications. For more information on these specifications, please refer to the [LSP23 specification](/standards/factories/lsp23-linked-contracts-factory.md), the [Universal Profile specification](/standards/accounts/introduction.md), and the [LSP6 Key Manager specification](/standards/access-control/lsp6-key-manager.md).
 You will be guided on how to create a script that could be used to deploy a Universal Profile and its Key Manager. In this example, we will be framework agnostic, but if you wish to see how to use it in Hardhat, you can refer to the [LUKSO Playground](https://github.com/lukso-network/lukso-playground) repository.
 
-## Which LSP23 factory to use
+## LSP23 factory address
 
-There are two versions of the LSP23 Linked Contracts Factory. They have the same ABI, events and structs, and each version has the same address on every chain where it is deployed.
+Use `LSP23LinkedContractsFactoryV2` at `0x2302222D55e2087a5e092E57e1D35Ed24C4123E3`. It has the same address on every chain where it is deployed and includes the Universal Profile's initialization calldata (`primaryContractDeploymentInit.initializationCalldata`) in the salt, so a different initialization results in different addresses.
 
-| Factory                            | Address                                      | Use it for                                                                   |
-| ---------------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------- |
-| `LSP23LinkedContractsFactoryV2`    | `0x2302222D55e2087a5e092E57e1D35Ed24C4123E3` | Deploying **new** Universal Profiles.                                        |
-| `LSP23LinkedContractsFactory` (V1) | `0x2300000A84D25dF63081feAa37ba6b62C4c89a30` | Only re-creating an **existing** V1 profile at its address on another chain. |
+`LSP23LinkedContractsFactoryV2` is deployed on LUKSO and on most chains where the Universal Profile contracts exist (see the [list of deployed chains](https://github.com/lukso-network/lsp-smart-contracts/blob/main/deployments/DEPLOYED_CHAINS.md)). On a chain without it, anyone can deploy it at the same address by following the [LSP23 package README](https://github.com/lukso-network/lsp-smart-contracts/blob/main/packages/lsp23-contracts/README.md#deploy-the-factory-on-a-new-chain).
 
-V2 includes the Universal Profile's initialization calldata (`primaryContractDeploymentInit.initializationCalldata`) in the salt it uses to compute the addresses of the Universal Profile and its Key Manager. V1 does not. With V1, someone else can deploy a contract with a different initialization at a profile's predicted addresses, either by front-running the deployment or by deploying first on a chain where the profile does not exist yet. With V2, a different initialization results in different addresses.
+:::info Funding is not part of the address
 
-:::info V2 availability
-
-V2 is deployed at the same address on LUKSO and on most chains where the Universal Profile contracts exist (see the [list of deployed chains](https://github.com/lukso-network/lsp-smart-contracts/blob/main/deployments/DEPLOYED_CHAINS.md)). On a chain without it, anyone can deploy it at the same address by following the [LSP23 package README](https://github.com/lukso-network/lsp-smart-contracts/blob/main/packages/lsp23-contracts/README.md#deploy-the-factory-on-a-new-chain).
-
-:::
-
-:::caution Existing profiles keep their factory
-
-The address of a Universal Profile depends on the factory it was created with. To deploy an existing profile on another chain, use the same factory and the exact deployment calldata that created it. For profiles created with V1, this means V1. Switching an existing profile to V2 would result in a different address.
-
-If you re-create a V1 profile on another chain and code already exists at its predicted address, someone else may have deployed it first with a different initialization. Checking `owner()`, `pendingOwner()` or `AddressPermissions[]` alone does not detect every variant. Only treat this code as the profile if both of the following are true:
-
-- In the factory's `DeployedERC1167Proxies` event for this address, `primaryContractDeploymentInit.initializationCalldata` is byte-for-byte equal to the one in the profile's original deployment calldata. For profiles deployed with the `UniversalProfileInitPostDeploymentModule`, this is `initialize(0x000000000066093407b6704B89793beFfD0D8F00)`.
-- `pendingOwner()` returns the zero address.
+`fundingAmount` is intentionally excluded from the salt so the same profile keeps the same addresses on chains with different or no funding. Anyone can execute the same deployment first with different funding, producing the same, correctly owned contracts while the later call reverts and returns its value. If you send funds at creation, simulate first, check your own transaction receipt, and transfer funds directly if the contracts already exist — see [Funding is not part of the address](https://github.com/lukso-network/lsp-smart-contracts/blob/main/packages/lsp23-contracts/README.md#funding-is-not-part-of-the-address).
 
 :::
 
@@ -70,14 +54,14 @@ import LSP3ProfileMetadataSchemas from '@erc725/erc725.js/schemas/LSP3ProfileMet
 import LSP6KeyManagerSchemas from '@erc725/erc725.js/schemas/LSP6KeyManager.json';
 ```
 
-The `LSP23LinkedContractsFactory` artifact can be used with both factory versions, as V1 and V2 have the same ABI.
+The `LSP23LinkedContractsFactory` artifact provides the ABI used to interact with `LSP23LinkedContractsFactoryV2`.
 
 ### Add the addresses of the contracts
 
 Below the imports section, add the addresses of the contracts that you want to use. For this guide we will use the following addresses:
 
 ```typescript
-// LSP23 Linked Contracts Factory V2, for new profiles (see "Which LSP23 factory to use" above)
+// LSP23 Linked Contracts Factory V2 (see "LSP23 factory address" above)
 const LSP23_FACTORY_ADDRESS = '0x2302222D55e2087a5e092E57e1D35Ed24C4123E3';
 const LSP23_POST_DEPLOYMENT_MODULE =
   '0x000000000066093407b6704B89793beFfD0D8F00';

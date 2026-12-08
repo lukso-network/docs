@@ -98,9 +98,7 @@ Use a salt for deterministic deployment across chains.
 
 :::note LSP23 factory version
 
-The relayer currently deploys Universal Profiles through the LSP23 Linked Contracts Factory V1 (`0x2300000A84D25dF63081feAa37ba6b62C4c89a30`), so the address prediction below uses the V1 factory and salt. The relayer will move to the [LSP23 Factory V2](/learn/universal-profile/advanced-guides/deploy-up-with-lsp23#which-lsp23-factory-to-use) (`0x2302222D55e2087a5e092E57e1D35Ed24C4123E3`). With V2, the factory address changes and the salt also includes the Universal Profile's initialization calldata.
-
-Profiles deployed with V1 keep V1: to re-create one at the same address on another chain, use V1 with the profile's original deployment calldata.
+The relayer deploys Universal Profiles through the [LSP23 Factory V2](/learn/universal-profile/advanced-guides/deploy-up-with-lsp23#lsp23-factory-address) (`0x2302222D55e2087a5e092E57e1D35Ed24C4123E3`). Its salt also includes the Universal Profile's initialization calldata, so the address prediction below includes it too.
 
 :::
 
@@ -124,6 +122,8 @@ import {
   encodeAbiParameters,
   getCreate2Address,
   randomBytes,
+  concat,
+  pad,
 } from 'viem';
 import { ERC725 } from '@erc725/erc725.js';
 import LSP3ProfileMetadataSchemas from '@erc725/erc725.js/schemas/LSP3ProfileMetadata.json';
@@ -157,9 +157,9 @@ const postDeploymentCalldata = encodeAbiParameters(
 );
 
 // 4. (Optional) Calculate the deterministic UP address
-// LSP23 Linked Contracts Factory V1, which the relayer currently uses
+// LSP23 Linked Contracts Factory V2, which the relayer uses
 const linkedContractsFactoryAddress =
-  '0x2300000A84D25dF63081feAa37ba6b62C4c89a30';
+  '0x2302222D55e2087a5e092E57e1D35Ed24C4123E3';
 const primaryImplementationContractAddress =
   '0x3024D38EA2434BA6635003Dc1BDC0daB5882ED4F'; // UP implementation
 const secondaryImplementationContractAddress =
@@ -167,7 +167,12 @@ const secondaryImplementationContractAddress =
 const upPostDeploymentModuleAddress =
   '0x000000000066093407b6704B89793beFfD0D8F00';
 
-const secondaryContractInitializationCalldata = '0xc4d66de8'; // initialize() selector
+// initialize(address) on the UP, called with the post-deployment module
+const primaryContractInitializationCalldata = concat([
+  '0xc4d66de8',
+  pad(upPostDeploymentModuleAddress),
+]);
+const secondaryContractInitializationCalldata = '0xc4d66de8'; // initialize(address) selector, the UP address is appended
 const secondaryContractAddControlledContractAddress = true;
 const secondaryContractExtraInitializationParams = '0x';
 
@@ -175,6 +180,7 @@ const generatedSalt = keccak256(
   encodeAbiParameters(
     [
       { type: 'bytes32' },
+      { type: 'bytes' },
       { type: 'address' },
       { type: 'bytes' },
       { type: 'bool' },
@@ -184,6 +190,7 @@ const generatedSalt = keccak256(
     ],
     [
       salt,
+      primaryContractInitializationCalldata,
       secondaryImplementationContractAddress,
       secondaryContractInitializationCalldata,
       secondaryContractAddControlledContractAddress,
@@ -228,6 +235,12 @@ console.log(
 ```
 
 See [Deploy UP with LSP23](/learn/universal-profile/advanced-guides/deploy-up-with-lsp23#create-the-universal-profile-initialization-calldata) for more details on LSP23 deployments.
+
+:::note Funding profiles at creation
+
+If your service funds a Universal Profile at creation, verify your own deployment transaction receipt and check whether the profile already exists before sending; if it does, transfer the funds as a normal transaction (see [Funding is not part of the address](https://github.com/lukso-network/lsp-smart-contracts/blob/main/packages/lsp23-contracts/README.md#funding-is-not-part-of-the-address)).
+
+:::
 
 ## Register Universal Profiles
 
