@@ -19,7 +19,7 @@ Below is a list of contracts deployed on the LUKSO Mainnet for production usage.
 
 The LSP23 Linked Contract Factory is used to deploy a full Universal Profile (with its Key Manager) and setup the main controller permissions. It is used by the UP Browser Extension and can be leveraged by any other dApp to deploy UPs.
 
-Use `LSP23LinkedContractsFactoryV2` to deploy new Universal Profiles. It is deployed at the same address on LUKSO and on most chains where the Universal Profile contracts exist (see the [list of deployed chains](https://github.com/lukso-network/lsp-smart-contracts/blob/main/deployments/DEPLOYED_CHAINS.md)). The previous `LSP23LinkedContractsFactory` (V1) is only needed to re-create a profile that was created with it at the same address on another chain. See [Which LSP23 factory to use](../learn/universal-profile/advanced-guides/deploy-up-with-lsp23.md#which-lsp23-factory-to-use).
+Use `LSP23LinkedContractsFactoryV2` to deploy Universal Profiles. It is deployed at the same address on LUKSO and on most chains where the Universal Profile contracts exist (see the [list of deployed chains](https://github.com/lukso-network/lsp-smart-contracts/blob/main/deployments/DEPLOYED_CHAINS.md)). See [LSP23 factory address](../learn/universal-profile/advanced-guides/deploy-up-with-lsp23.md#lsp23-factory-address).
 
 <FactoryContractsTable />
 

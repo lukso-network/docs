@@ -28,7 +28,7 @@ This standard represents a smart contract factory that allows users to deploy **
 
 ![LSP23 Flow](/img/standards/lsp23/lsp23-flow.jpeg)
 
-Like [`LSP16`](./lsp16-universal-factory.md), the `LSP23` standard addresses the issue of deterministic address generation for contracts across different chains by generating the salt for contract deployment within the function, ensuring a fully decentralized deployment process. This approach guarantees consistent contract addresses across multiple chains and prevents "squatting addresses", enhancing the security and integrity of the deployment process.
+Like [`LSP16`](./lsp16-universal-factory.md), the `LSP23` standard addresses the issue of deterministic address generation for contracts across different chains by generating the salt for contract deployment within the function, ensuring a fully decentralized deployment process. The salt commits to all parameters that define the contracts and their ownership, so anyone can execute the same deployment, but it always produces the same, correctly owned contracts. `fundingAmount` is intentionally excluded so the same contracts keep the same addresses on chains with different or no funding (see [Funding is not part of the address](https://github.com/lukso-network/lsp-smart-contracts/blob/main/packages/lsp23-contracts/README.md#funding-is-not-part-of-the-address)).
 
 ## Specification
 

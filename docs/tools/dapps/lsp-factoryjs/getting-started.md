@@ -14,11 +14,9 @@ Under the hood, the library uses [LSP23](/standards/factories/lsp23-linked-contr
 
 :::info LSP23 Factory V2
 
-Starting with the release that includes [tools-lsp-factory#292](https://github.com/lukso-network/tools-lsp-factory/pull/292), lsp-factory.js deploys Universal Profiles through the LSP23 Linked Contracts Factory V2 at `0x2302222D55e2087a5e092E57e1D35Ed24C4123E3`. V2 includes the profile's initialization data in the address calculation, so no one else can deploy a contract with a different setup at the profile's predicted address. See [Which LSP23 factory to use](/learn/universal-profile/advanced-guides/deploy-up-with-lsp23#which-lsp23-factory-to-use) for details.
+Starting with the release that includes [tools-lsp-factory#292](https://github.com/lukso-network/tools-lsp-factory/pull/292), lsp-factory.js deploys Universal Profiles through the LSP23 Linked Contracts Factory V2 at `0x2302222D55e2087a5e092E57e1D35Ed24C4123E3`. V2 includes the profile's initialization data in the address calculation, so no one else can deploy a contract with a different setup at the profile's predicted address. See [LSP23 factory address](/learn/universal-profile/advanced-guides/deploy-up-with-lsp23#lsp23-factory-address) for details.
 
 V2 is deployed on all networks supported by lsp-factory.js.
-
-Profiles created with earlier versions of lsp-factory.js were deployed through the V1 factory (`0x2300000A84D25dF63081feAa37ba6b62C4c89a30`). To re-create such a profile at the same address on another chain, use V1 with the profile's original deployment calldata.
 
 :::
 
@@ -147,7 +145,7 @@ const { upAddress, keyManagerAddress } =
   );
 ```
 
-The addresses are computed for the LSP23 Factory V2, which `deploy(...)` uses. They differ from the addresses that earlier versions of lsp-factory.js returned for the same salt with the V1 factory.
+The addresses are computed for `LSP23LinkedContractsFactoryV2`, matching the factory used by `deploy(...)`.
 
 ## Deploying Tokens
 
