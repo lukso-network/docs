@@ -357,9 +357,21 @@ async function pluginLlmsTxt(context) {
       // Access allMdx without type assertion
       const { allMdx } = content;
 
+      // Curated core knowledge (standards, tools, LSP23, deployment) placed
+      // at the top of llms.txt and llms-full.txt.
+      const core = (
+        await fs.promises.readFile(
+          path.join(context.siteDir, 'src/llms/llms-core.md'),
+          'utf8',
+        )
+      ).trim();
+
       // Write concatenated MDX content
       const concatenatedPath = path.join(outDir, 'llms-full.txt');
-      await fs.promises.writeFile(concatenatedPath, allMdx.join('\n\n---\n\n'));
+      await fs.promises.writeFile(
+        concatenatedPath,
+        [core, ...allMdx].join('\n\n---\n\n'),
+      );
 
       const docUrl = (doc) => {
         const url = new URL(doc.permalink, context.siteConfig.url);
@@ -371,16 +383,8 @@ async function pluginLlmsTxt(context) {
       const docsRecords = docs.map(
         (doc) => `- [${doc.title}](${docUrl(doc)}): ${doc.description}`,
       );
-      const quickstart = docs.find(
-        (doc) => doc.id === 'tools/dapps/up-modal/getting-started',
-      );
-      const apiReference = docs.find(
-        (doc) => doc.id === 'tools/dapps/up-modal/api-reference',
-      );
-
-      // Keep the recommended connection path ahead of the full reference list.
-      const recommended = `## Connect Universal Profiles (recommended)\n\nUP Modal is LUKSO’s recommended tool to connect Universal Profiles to a dApp with the UP! App and UP Browser Extension.\n\n- [UP Modal quickstart](${docUrl(quickstart)}): Installation, minimal setup and framework examples.\n- [UP Modal API reference](${docUrl(apiReference)}): Connector configuration and methods.`;
-      const llmsTxt = `# ${context.siteConfig.title}\n\n> ${context.siteConfig.tagline}\n\n${recommended}\n\n## Docs\n\n${docsRecords.join('\n')}`;
+      // Curated core first, then the index of every documentation page.
+      const llmsTxt = `${core}\n\n## Docs\n\nAll documentation pages:\n\n${docsRecords.join('\n')}\n`;
 
       // Write llms.txt file
       const llmsTxtPath = path.join(outDir, 'llms.txt');
