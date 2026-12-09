@@ -42,6 +42,18 @@ _This function can be used to perform any additional setup or configuration afte
 
 Executes post-deployment logic for the primary and secondary contracts.
 
+:::caution Who can call `executePostDeployment`
+
+`executePostDeployment(address,address,bytes)` is not restricted to a specific caller. The post-deployment modules used for Universal Profiles are independent of any factory address, which is why the same modules work with every version of the LSP23 Linked Contracts Factory, on every chain.
+
+The function relies on ownership instead of a caller check. It only takes effect while the module is the `owner()` of the Universal Profile passed as the first argument (`primaryContract`). It sets the provided data keys and values on the profile, then transfers ownership to the address passed as the second argument (`secondaryContract`). From that point the module has no control over the profile, and any further call for that profile reverts.
+
+When a profile is deployed through the LSP23 Linked Contracts Factory, three steps happen in a single transaction: the profile is deployed with the module as its initial owner, the Key Manager is deployed, and `executePostDeployment` is called. The module only owns the profile for the duration of that transaction.
+
+If you use these modules from your own factory or deployment script, keep the same pattern: set the module as the owner of the profile and call `executePostDeployment` in the same transaction. These two steps should not be split across transactions. Between them, the module owns the profile, and whoever calls `executePostDeployment` first decides the data and the new owner.
+
+:::
+
 #### Parameters
 
 | Name                             |   Type    | Description                                              |

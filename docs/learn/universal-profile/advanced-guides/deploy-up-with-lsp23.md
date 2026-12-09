@@ -476,6 +476,22 @@ async function main() {
 
 </details>
 
+### Who can call `executePostDeployment`
+
+`executePostDeployment(address,address,bytes)` is not restricted to a specific caller. The post-deployment modules are independent of any factory address, which is why the same modules work with every version of the LSP23 Linked Contracts Factory, on every chain.
+
+The function relies on ownership instead of a caller check. It only takes effect while the module is the `owner()` of the Universal Profile passed as the first argument. It sets the data keys and values encoded above on the profile, then transfers ownership to the address passed as the second argument. In this script that address is the Key Manager. From that point the module has no control over the profile, and any further call for that profile reverts.
+
+`deployERC1167Proxies` keeps that flow in one transaction: the profile is deployed with the module as its initial owner (the `initialize` calldata above), the Key Manager is deployed, and `executePostDeployment` is called. The module only owns the profile for the duration of that transaction.
+
+:::warning Using these modules outside the LSP23 factory
+
+If you use these modules from your own factory or deployment script, keep the same pattern: set the module as the owner of the profile and call `executePostDeployment` in the same transaction.
+
+Do not split these two steps across transactions. Between them, the module owns the profile, and whoever calls `executePostDeployment` first decides the data and the new owner.
+
+:::
+
 ### Conclusion
 
 This is just an example on how you could implement the deployment of a Universal Profile and its Key Manager using the LSP23 Linked Contracts Factory. You can use this script as a base to create your own deployment script that would fit more your need. You can also refer to the [LUKSO Playground](https://github.com/lukso-network/lukso-playground) repository to see how it could be implemented using Hardhat.
