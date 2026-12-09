@@ -65,6 +65,7 @@ While the Key Manager allows for a very fine-grained control over the Universal 
 
 1. Split the permissions over the Universal Profile across different devices, hardware wallets or a combination of both.
 2. Make sure to double or triple check when granting permissions to 3rd parties (other Universal Profiles, DApps, etc.).
+3. Do not grant `ADDEXTENSIONS` or `CHANGEEXTENSIONS` to a controller that should not be able to act as the profile. Those two permissions are not limited by [Allowed Calls](#allowed-calls) or [Allowed ERC725Y Data Keys](#allowed-erc725y-data-keys). See [ADDEXTENSIONS](#addextensions).
 
 :::
 
@@ -134,7 +135,23 @@ Bear in mind that the behavior of `EDITPERMISSIONS` slightly varies depending on
         <b>value = </b><code>0x0000000000000000000000000000000000000000000000000000000000000008</code>
     </p>
 
-The `ADDEXTENSIONS` permission enables the addition of new LSP17 extension contracts for specific function selectors to be called when the account is called with a function that does not exist natively in its public interface. The `fallback` function of the linked ERC725Account will handle the call to the extension set for the function selector being called.
+<span id="addextensions"></span>
+
+The `ADDEXTENSIONS` permission enables the addition of a new [LSP17](/standards/accounts/lsp17-contract-extension.md) extension address for a function selector that is not set yet. When the account is called with a function that does not exist natively in its public interface, its `fallback` function forwards the call to the address stored for that selector.
+
+The Key Manager accepts any 20-byte address, or an empty value. It checks only that length. It also refuses to register itself as the extension for the LSP20 verification selectors (`lsp20VerifyCall` and `lsp20VerifyCallResult`). It does not check that the address is an extension contract, and it does not consult [Allowed Calls](#allowed-calls) or [Allowed ERC725Y Data Keys](#allowed-erc725y-data-keys).
+
+Once the address is stored, every call to that selector on the profile, from any caller, is forwarded with `CALL` to that address. The target contract sees the profile as `msg.sender`.
+
+:::warning Calls in the name of the profile
+
+`ADDEXTENSIONS` alone lets a controller register an arbitrary address for a selector the profile does not implement. If that address is a token contract and the selector is its transfer function, anyone can call that selector on the profile and the token moves the profile's own balance: the token sees the profile as the caller and requires no allowance. The same holds for approvals, for LSP8 NFT transfers, and for every contract that trusts `msg.sender`. That includes the owner-only settings of an [LSP11 Basic Social Recovery](/contracts/contracts/LSP11BasicSocialRecovery/LSP11BasicSocialRecovery.md) contract owned by the profile, such as its guardians, threshold, or recovery secret.
+
+The profile's native LYX balance cannot be moved this way. The fallback forwards the call without attaching value, and it cannot replace functions the profile already implements, such as `execute`.
+
+Do not grant `ADDEXTENSIONS` to a controller that should not be able to act as the profile. [`CHANGEEXTENSIONS`](#changeextensions) has the same effect on a selector that is already set. These two permissions are named only as adding and changing extensions.
+
+:::
 
 </details>
 
@@ -144,7 +161,19 @@ The `ADDEXTENSIONS` permission enables the addition of new LSP17 extension contr
         <b>value = </b><code>0x0000000000000000000000000000000000000000000000000000000000000010</code>
     </p>
 
-The `CHANGEEXTENSIONS` permission enables editing LSP17 extension contract addresses for function selectors already set in the account. The LSP17 extension will be called when the account is called with a function that does not exist natively in its public interface. The `fallback` function of the linked ERC725Account will handle the call to the extension set for the function selector being called.
+<span id="changeextensions"></span>
+
+The `CHANGEEXTENSIONS` permission enables editing the address stored for a function selector that already has an LSP17 extension. The profile's `fallback` function forwards calls for that selector to the stored address when the selector is not implemented natively on the account.
+
+The same checks apply as for [`ADDEXTENSIONS`](#addextensions). The value must be a 20-byte address or empty. [Allowed Calls](#allowed-calls) and [Allowed ERC725Y Data Keys](#allowed-erc725y-data-keys) are not consulted.
+
+:::warning Calls in the name of the profile
+
+`CHANGEEXTENSIONS` alone lets a controller replace the address for an existing selector with any address. The profile then executes calls to that selector as itself, for any caller. That can move the profile's LSP7 tokens and LSP8 NFTs, set approvals, and change settings on contracts that trust `msg.sender`, including an LSP11 social recovery contract owned by the profile. It cannot move the native LYX balance.
+
+Do not grant `CHANGEEXTENSIONS` to a controller that should not be able to act as the profile.
+
+:::
 
 </details>
 
@@ -301,7 +330,7 @@ A controller with permission `SETDATA` cannot set or edit data keys related to:
 
 - permissions: requires the permission of `ADDCONTROLLER` or `EDITPERMISSIONS`.
 - LSP1 data keys: requires the permission of `ADDUNIVERSALRECEIVERDELEGATE` or `CHANGEUNIVERSALRECEIVERDELEGATE`.
-- LSP17 data keys: requires the permission of `ADDEXTENSIONS` or `CHANGEEXTENSIONS`.
+- LSP17 data keys: requires the permission of `ADDEXTENSIONS` or `CHANGEEXTENSIONS`. These keys are not restricted by [Allowed ERC725Y Data Keys](#allowed-erc725y-data-keys) or [Allowed Calls](#allowed-calls). See [ADDEXTENSIONS](#addextensions).
 
 :::
 
