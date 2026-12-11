@@ -478,9 +478,9 @@ async function main() {
 
 ### Who can call `executePostDeployment`
 
-`executePostDeployment(address,address,bytes)` is not restricted to a specific caller. The post-deployment modules are independent of any factory address, which is why the same modules work with every version of the LSP23 Linked Contracts Factory, on every chain.
+`executePostDeployment(address,address,bytes)` is not restricted to a specific caller. The post-deployment modules are designed to be independent of any factory address, so they can work with any smart contract factory as deployer on any chain.
 
-The function relies on ownership instead of a caller check. It only takes effect while the module is the `owner()` of the Universal Profile passed as the first argument. It sets the data keys and values encoded above on the profile, then transfers ownership to the address passed as the second argument. In this script that address is the Key Manager. From that point the module has no control over the profile, and any further call for that profile reverts.
+The function relies on ownership instead of a caller check: it only takes effect while the module is the `owner()` of the Universal Profile passed as the first argument. It sets the data keys and values encoded above on the profile, then set the address passed as second argument as owner immediately. In this script that address is the Key Manager. From that point the module has no control over the profile, and any further call for that profile reverts.
 
 `deployERC1167Proxies` keeps that flow in one transaction: the profile is deployed with the module as its initial owner (the `initialize` calldata above), the Key Manager is deployed, and `executePostDeployment` is called. The module only owns the profile for the duration of that transaction.
 
