@@ -67,6 +67,12 @@ LSP6 permissions can be used for more than permanent owner devices. A controller
 
 Allowed Calls and Allowed ERC725Y Data Keys are the scoping layer that turns a broad capability into an app-specific permission. Use them when a controller should only interact with selected contracts or selected data keys.
 
+:::warning
+
+`ADDEXTENSIONS` and `CHANGEEXTENSIONS` are not scoped by Allowed Calls or Allowed ERC725Y Data Keys. Either permission alone lets a controller register an arbitrary address for a function selector. The profile then calls that address as itself for any caller, which can move its LSP7 tokens and LSP8 NFTs and change settings on contracts that trust `msg.sender`. It cannot move the native LYX balance. Do not grant either permission to a controller that should not be able to act as the profile. See [LSP6 extension permissions](/standards/access-control/lsp6-key-manager.md#addextensions).
+
+:::
+
 ## Setup
 
 To follow this guide, we will need the following libraries and packages:
