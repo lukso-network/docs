@@ -69,7 +69,7 @@ Allowed Calls and Allowed ERC725Y Data Keys are the scoping layer that turns a b
 
 :::warning
 
-`ADDEXTENSIONS` and `CHANGEEXTENSIONS` are not scoped by Allowed Calls or Allowed ERC725Y Data Keys. Either permission alone lets a controller register an arbitrary address for a function selector. The profile then calls that address as itself for any caller, which can move its LSP7 tokens and LSP8 NFTs and change settings on contracts that trust `msg.sender`. It cannot move the native LYX balance. Do not grant either permission to a controller that should not be able to act as the profile. See [LSP6 extension permissions](/standards/access-control/lsp6-key-manager.md#addextensions).
+`ADDEXTENSIONS` and `CHANGEEXTENSIONS` are not scoped by Allowed Calls or Allowed ERC725Y Data Keys. These permissions can let a controller register any address for a function selector. When that selector is called, the profile calls the registered address, so the profile appears as `msg.sender`. This can move the profile's LSP7 tokens and LSP8 NFTs, or change any setting on a contract that trusts the profile as `msg.sender`. A trailing `0x01` on the stored value forwards only the LYX sent with that call, not the balance the profile already holds. Do not grant these permissions to a controller that should not be able to act as the profile. See [LSP6 extension permissions](/standards/access-control/lsp6-key-manager.md#addextensions).
 
 :::
 
