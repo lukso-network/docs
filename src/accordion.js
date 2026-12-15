@@ -227,7 +227,9 @@ const accordionData = [
       {
         question: 'How do I install the Universal Profile Mobile App',
         answer:
-          'The UP Mobile app is currently in beta and under testing by our beta testers. It will soon be available on the App Store and Google Play Store for the public and will be available for the public to download.',
+          'The UP Mobile App is available for iOS and Android. Download it from the App Store or Google Play Store.',
+        link: '/install-up-browser-extension/#up-mobile-app',
+        linkLabel: 'Download',
       },
     ],
   },

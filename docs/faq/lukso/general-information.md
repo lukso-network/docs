@@ -46,13 +46,13 @@ Please look at our official [Network Migration](https://medium.com/lukso/the-lyx
 - **LYXt** is the currency for developers used on our official LUKSO Testnet without monetary value. LYXt can be acquired for free using the [Testnet Faucet](https://faucet.testnet.lukso.network/). The Testnet is maintained by a set of whitelisted node operators to ensure stability.
 - **LYXe** is the LUKSO token on the Ethereum Blockchain, used to start off the LUKSO Mainnet in a distributed way. It was created in 2020 during the [rICO](https://medium.com/lukso/re-launching-the-reversible-ico-5289989ce7ed) of LUKSO and started as main token before the mainnet was released. It acted as the preliminary representation of LYX on Ethereum. However, the [distribution changed](https://medium.com/lukso/its-happening-the-genesis-validators-are-coming-ce5e07935df6) and additional LYXe was burnt. You can see the LYXe token on [Etherscan](https://etherscan.io/token/0xA8b919680258d369114910511cc87595aec0be6D).
 
-:::warning Migrate LYXe to LYX
+:::info LYXe to LYX migration has ended
 
-The LYXe to LYX token migration is now live, you are encouraged to [migrate](https://migrate.lukso.network). ([Related article](https://medium.com/lukso/the-lyxe-migration-process-374053e5ddf5))
+The official LYXe to LYX migration bridge closed on May 23, 2025, and the window for manual migrations ended on May 23, 2026. LYXe can no longer be migrated to LYX. ([Related article](https://medium.com/lukso/lyxe-to-lyx-migration-deadline-update-from-4-years-to-2-years-f58cb915f5e8))
 
 :::
 
-- **LYX** is the official coin of the LUKSO Blockchain, similar to ETH on Ethereum. People that acquired LYXe before the mainnet launch can migrate their LYXe to LYX using the [LUKSO Migration Bridge](https://migrate.lukso.network/).
+- **LYX** is the official coin of the LUKSO Blockchain, similar to ETH on Ethereum. People that acquired LYXe before the mainnet launch could migrate their LYXe to LYX using the LUKSO Migration Bridge until it closed on May 23, 2025.
 
 ## What is the LUKSO Grants Program?
 
